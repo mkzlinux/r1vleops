@@ -4,8 +4,8 @@ import type { LegalDoc } from "./types";
 export const TERMS: LegalDoc = {
   id: "terms",
   title: "Terms and Conditions",
-  version: "2026-11-28",
-  effective: "28 November 2026",
+  version: "2026-11-29",
+  effective: "29 November 2026",
   summary: "How quotes, deposits, delivery, refunds, ownership and liability work when you hire R1VLE.",
   intro: [
     `These terms apply to every quote, invoice, order and project between ${COMPANY.name}, a technology studio based in Harare, Zimbabwe ("R1VLE", "we", "us"), and you, the client ("you"). By placing an order, accepting a quote, paying an invoice or ticking "I agree", you accept these terms. If you accept on behalf of a company, you confirm you have authority to bind it.`,
@@ -24,8 +24,7 @@ export const TERMS: LegalDoc = {
       heading: "2. Payment",
       body: [
         `Work starts after we receive a ${COMPANY.depositPct}% deposit. The balance is due before final files, source code, credentials or reports are handed over. Retainers are billed monthly in advance.`,
-        "We accept Paynow (EcoCash, OneMoney, InnBucks and cards) and USDC on the networks shown at checkout. You pay any fees your payment provider or network charges.",
-        "For USDC, send the exact amount shown, on the network shown, to the address shown. Funds sent on another network, to another address or as another token may be unrecoverable; we will help where we can but cannot guarantee recovery.",
+        "We accept Paynow (EcoCash, OneMoney, InnBucks and cards), and bank transfer on request. You pay any fees your payment provider charges.",
         "Invoices are due within 7 days. If a balance is more than 14 days overdue we may pause the work and withhold deliverables until it is paid.",
       ],
     },
@@ -63,7 +62,7 @@ export const TERMS: LegalDoc = {
         "After work starts: the deposit is not refundable, because it pays for time already reserved and spent. If you cancel, you pay for work done beyond the deposit, and you receive the work paid for.",
         "If we don't start within 14 days of receiving your deposit and everything we need from you, you may cancel for a full refund.",
         "If we cancel for reasons on our side, we refund everything you paid for work not delivered.",
-        "Refunds go back by the method you paid with where possible. USDC refunds are sent in USDC to an address you give us.",
+        "Refunds go back by the method you paid with where possible.",
       ],
     },
     {

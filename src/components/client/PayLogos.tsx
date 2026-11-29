@@ -40,10 +40,10 @@ export function AcceptedPayments({ chains, isDark = false }: { chains: readonly 
       <div className="accepts-row">
         <PaynowMark channel="ecocash" /><PaynowMark channel="onemoney" /><PaynowMark channel="innbucks" /><CardLogos size={20} />
       </div>
-      <div className="accepts-row">
+      {chains.length > 0 && <div className="accepts-row">
         <span className="usdc-pill"><UsdcLogo size={16} />USDC</span>
         <span className="chain-stack">{chains.map((c) => <span key={c} title={USDC_CHAINS[c].label}><ChainLogo chain={c} size={14} /></span>)}</span>
-      </div>
+      </div>}
     </div>
   );
 }

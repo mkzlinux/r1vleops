@@ -15,7 +15,7 @@ import { TERMS_REQUIRED, TermsCheckbox } from "../legal/TermsCheckbox";
 import { AcceptedPayments } from "./PayLogos";
 import { isCloudflareBackend } from "@/lib/data";
 import { getPaymentOptions } from "@/lib/data/paymentsApi";
-import { EVM_CHAIN_IDS, type UsdcChain } from "@/lib/payments";
+import type { UsdcChain } from "@/lib/payments";
 
 const EMPTY_CLIENT: Client = { name: "", company: "", email: "", whatsapp: "" };
 const ACCEPT = ".png,.jpg,.jpeg,.webp,.gif,.svg,.heic,.pdf,.ai,.eps,.psd,.fig,.zip,.txt,.doc,.docx,.ppt,.pptx";
@@ -78,7 +78,7 @@ export function OrderForm() {
   const [status, setStatus] = useState<"idle" | "placing" | "uploading">("idle");
   const [returningName, setReturningName] = useState<string | null>(null);
   const [acceptTerms, setAcceptTerms] = useState(false);
-  const [chains, setChains] = useState<readonly UsdcChain[]>(EVM_CHAIN_IDS);
+  const [chains, setChains] = useState<readonly UsdcChain[]>([]);
   useEffect(() => {
     if (!isCloudflareBackend) return;
     let isLive = true;

@@ -138,6 +138,8 @@ const envName = (chain: UsdcChain) => `USDC_WALLET_${chain.toUpperCase()}`;
  * (default: all); USDC_WALLET_<CHAIN> overrides one network. Invalid addresses disable that network.
  */
 function usdcWallets(): Partial<Record<UsdcChain, string>> {
+  // USDC is off unless explicitly switched on (paused 2026-11 pending SECZim guidance on accepting crypto).
+  if (process.env.USDC_PAYMENTS !== "on") return {};
   const evmDefault = process.env.USDC_WALLET_EVM?.trim();
   const enabledEvm = (process.env.USDC_EVM_CHAINS?.split(",").map((x) => x.trim().toLowerCase()) ?? EVM_CHAIN_IDS) as string[];
   const out: Partial<Record<UsdcChain, string>> = {};

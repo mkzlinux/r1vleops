@@ -4,8 +4,8 @@ import type { LegalDoc } from "./types";
 export const PRIVACY: LegalDoc = {
   id: "privacy",
   title: "Privacy Policy",
-  version: "2026-11-28",
-  effective: "28 November 2026",
+  version: "2026-11-29",
+  effective: "29 November 2026",
   summary: "What we collect, why, who processes it, how long we keep it, and your rights under Zimbabwe's Cyber and Data Protection Act.",
   intro: [
     `${COMPANY.name} ("we") is the controller of the personal information you give us through this site, WhatsApp and email. We handle it in line with the Cyber and Data Protection Act [Chapter 12:07] of Zimbabwe and, for clients elsewhere, the main principles of laws such as the GDPR.`,
@@ -17,7 +17,7 @@ export const PRIVACY: LegalDoc = {
         [
           "Contact details: name, company, email and WhatsApp number.",
           "Project details: briefs, requests, messages, files you upload, quotes and invoices.",
-          "Payment records: amounts, status and references. Card and mobile-money details are entered with Paynow, not on our site, and we never see them. For USDC we record the network and the public transaction hash.",
+          "Payment records: amounts, status and references. Card and mobile-money details are entered with Paynow, not on our site, and we never see them.",
           "Signed agreements: what you typed into the form, the time, your IP address and browser details, kept as evidence of signing.",
           "Technical data: the country your connection comes from (to show the right prices) and a short-lived record of your IP address for rate limiting and abuse prevention.",
         ],

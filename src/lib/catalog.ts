@@ -21,13 +21,12 @@ export interface PaymentMethod {
 /** How clients will pay. Online checkout for these is planned; until then deposits are arranged on WhatsApp. */
 export const PAYMENT_METHODS: readonly PaymentMethod[] = [
   { id: "paynow", label: "EcoCash · OneMoney · InnBucks · Cards", detail: "Local payments via Paynow", status: "live" },
-  { id: "usdc", label: "USDC", detail: "BNB Smart Chain, Base, Arbitrum, Optimism, Polygon, Avalanche, Solana, Stellar, XRPL or Ethereum", status: "live" },
   { id: "paypal", label: "PayPal", detail: "International cards & PayPal", status: "soon" },
   { id: "bank", label: "Bank transfer", detail: "Details shared on WhatsApp", status: "on-request" },
 ];
 
 export const PAYMENT_NOTE =
-  "Pay online from this invoice page with Paynow (EcoCash, OneMoney, InnBucks, cards) or USDC. Payments are confirmed automatically.";
+  "Pay online from this invoice page with Paynow (EcoCash, OneMoney, InnBucks, cards). Payments are confirmed automatically.";
 
 export const DEPARTMENTS: readonly Department[] = [
   {
