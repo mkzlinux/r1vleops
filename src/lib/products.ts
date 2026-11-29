@@ -21,7 +21,7 @@ export const PRODUCTS: readonly Product[] = [
     status: "Launching soon",
     line: "Farm-to-market traceability and finance on one ledger.",
     about: "Farmers, buyers and input suppliers share verified records of what was planted, sold and paid, so credit and trade move on trust.",
-    points: ["Traceable records, field to market", "Settlement in USD and USDC", "Built by R1VLE Intelligence"],
+    points: ["Traceable records, field to market", "Settlement in USD", "Built by R1VLE Intelligence"],
     url: "https://zifarmchain.com",
     cta: { label: "Join early access", message: "Hi R1VLE, please add me to the ZiFarmChain early access list." },
   },

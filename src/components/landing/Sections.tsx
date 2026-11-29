@@ -156,7 +156,7 @@ export function ZiFarmChain() {
           </div>
           <div className="product-cards" aria-label="ZiFarmChain highlights">
             <div className="glass-dark"><div className="k">Traceable records</div><div className="v">Field → Market</div></div>
-            <div className="glass-dark"><div className="k">Settlement</div><div className="v">USD · USDC</div></div>
+            <div className="glass-dark"><div className="k">Settlement</div><div className="v">USD</div></div>
             <div className="glass-dark wide">
               <div><div className="k">Built by</div><div className="v" style={{ fontSize: 22 }}>R1VLE Intelligence</div></div>
               <Leaf size={40} />
