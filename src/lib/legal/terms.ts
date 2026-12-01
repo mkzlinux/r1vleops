@@ -4,8 +4,8 @@ import type { LegalDoc } from "./types";
 export const TERMS: LegalDoc = {
   id: "terms",
   title: "Terms and Conditions",
-  version: "2026-11-29",
-  effective: "29 November 2026",
+  version: "2026-12-01",
+  effective: "1 December 2026",
   summary: "How quotes, deposits, delivery, refunds, ownership and liability work when you hire R1VLE.",
   intro: [
     `These terms apply to every quote, invoice, order and project between ${COMPANY.name}, a technology studio based in Harare, Zimbabwe ("R1VLE", "we", "us"), and you, the client ("you"). By placing an order, accepting a quote, paying an invoice or ticking "I agree", you accept these terms. If you accept on behalf of a company, you confirm you have authority to bind it.`,

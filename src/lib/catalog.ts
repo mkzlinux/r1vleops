@@ -4,7 +4,7 @@ export const COMPANY = {
   name: "R1VLE",
   legalName: "R1VLE Holdings",
   tagline: "Infrastructure behind the invisible",
-  email: "r1vle@pm.me",
+  email: "hello@r1vle.com",
   phoneDisplay: "+263 71 361 9305",
   depositPct: 50,
 } as const;

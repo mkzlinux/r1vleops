@@ -4,8 +4,8 @@ import type { LegalDoc } from "./types";
 export const PRIVACY: LegalDoc = {
   id: "privacy",
   title: "Privacy Policy",
-  version: "2026-11-29",
-  effective: "29 November 2026",
+  version: "2026-12-01",
+  effective: "1 December 2026",
   summary: "What we collect, why, who processes it, how long we keep it, and your rights under Zimbabwe's Cyber and Data Protection Act.",
   intro: [
     `${COMPANY.name} ("we") is the controller of the personal information you give us through this site, WhatsApp and email. We handle it in line with the Cyber and Data Protection Act [Chapter 12:07] of Zimbabwe and, for clients elsewhere, the main principles of laws such as the GDPR.`,
