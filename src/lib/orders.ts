@@ -1,6 +1,6 @@
 import { COMPANY, maxQtyFor } from "./catalog";
 import { unitPrice } from "./pricing";
-import type { NewOrderInput, Order, OrderLine, ProjectUpdate, Service, Stage } from "./types";
+import type { Client, NewOrderInput, Order, OrderLine, ProjectUpdate, Service, Stage } from "./types";
 
 /** Alphabet without 0/O/1/I to keep codes readable over WhatsApp or phone. */
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -72,6 +72,12 @@ export function orderTotals(order: Pick<Order, "lines" | "depositPct">): OrderTo
   return { total, deposit, balance: roundCents(total - deposit) };
 }
 
+/** Trimmed client details; the WhatsApp opt-in is kept only when explicitly given. */
+export function cleanClient(c: Client): Client {
+  const base = { name: c.name.trim(), company: c.company.trim(), email: c.email.trim(), whatsapp: c.whatsapp.trim() };
+  return c.whatsappUpdates === true ? { ...base, whatsappUpdates: true } : base;
+}
+
 export function validateNewOrder(input: NewOrderInput): string[] {
   const errors: string[] = [];
   const { client } = input;
@@ -120,12 +126,7 @@ export function buildOrder(input: NewOrderInput, deps: BuildOrderDeps): Order {
     invoiceNo,
     createdAt: at,
     departmentId: picked[0]?.svc.departmentId ?? input.departmentId ?? "intelligence",
-    client: {
-      name: input.client.name.trim(),
-      company: input.client.company.trim(),
-      email: input.client.email.trim(),
-      whatsapp: input.client.whatsapp.trim(),
-    },
+    client: cleanClient(input.client),
     brief: input.brief.trim(),
     lines,
     depositPct: COMPANY.depositPct,

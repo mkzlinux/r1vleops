@@ -177,6 +177,10 @@ textarea.g-input { min-height: 72px; resize: vertical; }
 .hint-line { font-size: 14px; color: var(--mute); margin: 0; }
 
 /* ---------- Responsive ---------- */
+/* Eight sections: icons only below 1500px, but the current page keeps its label. */
+@media (max-width: 1500px) {
+  .ops-links a:not(.on) span { display: none; }
+}
 @media (max-width: 1180px) {
   .ops-links span { display: none; }
   .ops-links a { padding: 10px 12px; }
@@ -247,3 +251,13 @@ textarea.g-input { min-height: 72px; resize: vertical; }
 .mfa-codes { display: grid; gap: 12px; padding: 16px; border-radius: 18px; background: rgba(200, 245, 59, 0.25); }
 .mfa-codes ol { margin: 0; padding-left: 22px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 20px; font-size: 16px; }
 @media (max-width: 760px) { .mfa-setup { grid-template-columns: 1fr; justify-items: center; } .mfa-codes ol { grid-template-columns: 1fr; } }
+
+/* WhatsApp inbox */
+.wa-ico { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: #25d366; color: #fff; flex: none; }
+.wa-drawer header h2 { font-size: 20px; }
+.wa-drawer header p { margin: 2px 0 0; font-size: 12px; }
+.wa-log { display: grid; gap: 8px; align-content: start; max-height: 52dvh; overflow-y: auto; padding: 12px; border-radius: 18px; background: #ece5dd; }
+.wa-msg { max-width: 85%; padding: 8px 12px 6px; border-radius: 14px; background: #fff; box-shadow: 0 1px 1px rgba(0, 0, 0, 0.08); }
+.wa-msg.out { justify-self: end; background: #d9fdd3; }
+.wa-msg p { margin: 0; font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.wa-msg small { display: block; text-align: right; font-size: 10.5px; color: #667781; margin-top: 2px; }

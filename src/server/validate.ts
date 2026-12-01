@@ -18,12 +18,17 @@ const oneOf = <T extends string>(v: unknown, options: readonly T[], what: string
 const DEPT_IDS: readonly DepartmentId[] = DEPARTMENTS.map((d) => d.id);
 const REGIONS: readonly Region[] = ["zw", "intl"];
 
+const parseClient = (c: Obj) => ({
+  name: str(c.name, "name", 120), company: optStr(c.company, "company", 160), email: str(c.email, "email", 200), whatsapp: str(c.whatsapp, "WhatsApp number", 40),
+  ...(c.whatsappUpdates === true ? { whatsappUpdates: true } : {}),
+});
+
 export function parseNewOrder(body: unknown): NewOrderInput {
   const b = obj(body, "order");
   const c = obj(b.client, "client details");
   const items = Array.isArray(b.items) && b.items.length <= 30 ? b.items : fail("items");
   return {
-    client: { name: str(c.name, "name", 120), company: optStr(c.company, "company", 160), email: str(c.email, "email", 200), whatsapp: str(c.whatsapp, "WhatsApp number", 40) },
+    client: parseClient(c),
     brief: optStr(b.brief, "brief", 4000),
     items: items.map((raw) => { const i = obj(raw, "item"); return { serviceId: str(i.serviceId, "item", 60), qty: num(i.qty, "quantity") }; }),
     region: oneOf(b.region, REGIONS, "price region"),
@@ -90,7 +95,7 @@ export function parseCustomRequest(body: unknown): Omit<CustomRequest, "region">
   const c = obj(b.client, "client details");
   const budget = b.budget === null || b.budget === undefined || b.budget === "" ? null : num(b.budget, "budget");
   return {
-    client: { name: str(c.name, "name", 120), company: optStr(c.company, "company", 160), email: str(c.email, "email", 200), whatsapp: str(c.whatsapp, "WhatsApp number", 40) },
+    client: parseClient(c),
     title: str(b.title, "title", 120),
     description: str(b.description, "description", 4000),
     departmentId: oneOf(b.departmentId, DEPT_IDS, "department"),

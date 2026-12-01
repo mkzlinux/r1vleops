@@ -1,5 +1,5 @@
 import { priceBucket } from "./bucket";
-import { normalizeTrackingCode, roundCents } from "./orders";
+import { cleanClient, normalizeTrackingCode, roundCents } from "./orders";
 import type { Client, DepartmentId, OrderItem, OrderLine, Region, Service } from "./types";
 
 /**
@@ -80,7 +80,7 @@ export function buildQuote(r: QuoteRequest, deps: { services: readonly Service[]
     id: `q_${deps.now.getTime().toString(36)}${Math.floor(deps.random() * 1e6).toString(36)}`,
     code: generateQuoteCode(deps.random),
     createdAt: deps.now.toISOString(),
-    client: { name: r.client.name.trim(), company: r.client.company.trim(), email: r.client.email.trim(), whatsapp: r.client.whatsapp.trim() },
+    client: cleanClient(r.client),
     region: r.region,
     items: priced.lines.map((l) => ({ serviceId: l.service.id, qty: l.qty })),
     lines: priced.lines.map((l) => ({ serviceId: l.service.id, name: l.service.name, qty: l.qty, rateUsd: l.unitUsd })),
@@ -182,7 +182,7 @@ export function buildCustomQuote(r: CustomRequest, deps: { now: Date; random: ()
     id: `q_${deps.now.getTime().toString(36)}${Math.floor(deps.random() * 1e6).toString(36)}`,
     code: generateQuoteCode(deps.random),
     createdAt: deps.now.toISOString(),
-    client: { name: r.client.name.trim(), company: r.client.company.trim(), email: r.client.email.trim(), whatsapp: r.client.whatsapp.trim() },
+    client: cleanClient(r.client),
     region: r.region,
     items: [],
     lines: [],

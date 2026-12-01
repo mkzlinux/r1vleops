@@ -147,3 +147,17 @@ CREATE TABLE IF NOT EXISTS agreements (
 CREATE INDEX IF NOT EXISTS agreements_signed_at_idx ON agreements (signed_at DESC);
 CREATE INDEX IF NOT EXISTS agreements_email_idx ON agreements (signer_email);
 CREATE INDEX IF NOT EXISTS agreements_ref_idx ON agreements (ref_code);
+
+-- WhatsApp conversations with the business number (inbound from the Cloud API webhook, outbound replies from /ops).
+CREATE TABLE IF NOT EXISTS wa_messages (
+  id TEXT PRIMARY KEY,
+  direction TEXT NOT NULL CHECK (direction IN ('in', 'out')),
+  number TEXT NOT NULL,
+  name TEXT NOT NULL DEFAULT '',
+  body TEXT NOT NULL,
+  type TEXT NOT NULL DEFAULT 'text',
+  at TEXT NOT NULL,
+  read_at TEXT
+);
+CREATE INDEX IF NOT EXISTS wa_messages_number_at_idx ON wa_messages (number, at);
+CREATE INDEX IF NOT EXISTS wa_messages_at_idx ON wa_messages (at DESC);

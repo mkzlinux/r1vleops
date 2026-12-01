@@ -13,8 +13,10 @@ import { createMfaStore, type MfaStore } from "./mfaStore";
 import { paynowClient } from "./paynow";
 import { createQuoteStore, type QuoteStore } from "./quoteStore";
 import { createAgreementStore, type AgreementStore, type SigningContext } from "./agreementStore";
+import { createClientMessenger, type ClientMessenger } from "./clientMessages";
 import { createNotifier, type Notifier, type OpsEvent } from "./notify";
-import { whatsappClient } from "./whatsapp";
+import { createWaInbox, type WaInbox } from "./waInbox";
+import { whatsappClient, type WhatsAppClient } from "./whatsapp";
 import { StoreError, createSqlStore, type SqlStore } from "./sqlStore";
 
 /** Required server env for the Cloudflare backend. Values never reach the browser. */
@@ -31,7 +33,7 @@ export class HttpError extends Error {
   constructor(readonly status: number, message: string, readonly extra: Record<string, unknown> = {}) { super(message); }
 }
 
-interface Backend { sql: SqlClient; store: SqlStore; r2: ReturnType<typeof r2Client>; payments: PaymentService; quotes: QuoteStore; mfa: MfaStore; agreements: AgreementStore; notifier: Notifier }
+interface Backend { sql: SqlClient; store: SqlStore; r2: ReturnType<typeof r2Client>; payments: PaymentService; quotes: QuoteStore; mfa: MfaStore; agreements: AgreementStore; notifier: Notifier; messenger: ClientMessenger; whatsapp: WhatsAppClient | null; inbox: WaInbox }
 let backend: Promise<Backend> | null = null;
 
 export function getBackend(): Promise<Backend> {
@@ -41,8 +43,10 @@ export function getBackend(): Promise<Backend> {
     const sql = d1HttpClient({ accountId, databaseId: env("CLOUDFLARE_D1_DATABASE_ID"), apiToken, apiBase: process.env.CLOUDFLARE_API_BASE });
     const r2 = r2Client({ accountId, bucket: process.env.R2_BUCKET || "r1vleops-order-files", accessKeyId: env("CLOUDFLARE_API_TOKEN_ID"), secretAccessKey: await r2SecretFromToken(apiToken) });
     const store = createSqlStore(sql, { blobs: r2.blobs });
-    const notifier = notifierFromEnv();
-    return { sql, r2, store, notifier, payments: paymentServiceFor(store, notifier), quotes: createQuoteStore(sql, store), mfa: createMfaStore(sql, process.env.OPS_SESSION_SECRET ?? ""), agreements: createAgreementStore(sql) };
+    const whatsapp = whatsappFromEnv();
+    const notifier = notifierFromEnv(whatsapp);
+    const messenger = messengerFromEnv(whatsapp);
+    return { sql, r2, store, notifier, messenger, whatsapp, inbox: createWaInbox(sql), payments: paymentServiceFor(store, notifier, messenger), quotes: createQuoteStore(sql, store), mfa: createMfaStore(sql, process.env.OPS_SESSION_SECRET ?? ""), agreements: createAgreementStore(sql) };
   })().catch((err: unknown) => { backend = null; throw err; });
   return backend;
 }
@@ -161,11 +165,22 @@ function usdcWallets(): Partial<Record<UsdcChain, string>> {
  * WhatsApp alerts to the operator. On only when all of these are set:
  * WHATSAPP_TOKEN, WHATSAPP_PHONE_NUMBER_ID, OPS_WHATSAPP_TO (+ optional WHATSAPP_ALERT_TEMPLATE, WHATSAPP_TEMPLATE_LANG).
  */
-function notifierFromEnv(): Notifier {
+function whatsappFromEnv(): WhatsAppClient | null {
   const token = process.env.WHATSAPP_TOKEN?.trim();
   const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID?.trim();
+  return token && phoneNumberId ? whatsappClient({ token, phoneNumberId, apiVersion: process.env.WHATSAPP_API_VERSION?.trim() || undefined }) : null;
+}
+
+const siteUrl = () => (process.env.SITE_URL || "https://r1vleops.vercel.app").replace(/\/$/, "");
+
+/** Client updates go out only with WHATSAPP_CLIENT_UPDATES=on, i.e. after Meta approved the templates. */
+function messengerFromEnv(whatsapp: WhatsAppClient | null): ClientMessenger {
+  return createClientMessenger({ whatsapp, isEnabled: process.env.WHATSAPP_CLIENT_UPDATES === "on", siteUrl: siteUrl(), language: process.env.WHATSAPP_TEMPLATE_LANG?.trim() || "en" });
+}
+
+function notifierFromEnv(whatsapp: WhatsAppClient | null): Notifier {
   return createNotifier({
-    whatsapp: token && phoneNumberId ? whatsappClient({ token, phoneNumberId, apiVersion: process.env.WHATSAPP_API_VERSION?.trim() || undefined }) : null,
+    whatsapp,
     to: process.env.OPS_WHATSAPP_TO?.trim() || null,
     template: process.env.WHATSAPP_ALERT_TEMPLATE?.trim() || "r1vle_ops_alert",
     language: process.env.WHATSAPP_TEMPLATE_LANG?.trim() || "en",
@@ -179,16 +194,26 @@ export function alertOperator(event: OpsEvent): void {
   });
 }
 
-function paymentServiceFor(store: SqlStore, notifier: Notifier): PaymentService {
+/** Sends a client WhatsApp update after the response (no-op unless enabled and the client opted in). */
+export function messageClient(send: (m: ClientMessenger) => Promise<boolean>): void {
+  after(async () => {
+    try { await send((await getBackend()).messenger); } catch (err: unknown) { console.error("client message failed", err); }
+  });
+}
+
+function paymentServiceFor(store: SqlStore, notifier: Notifier, messenger: ClientMessenger): PaymentService {
   const id = process.env.PAYNOW_INTEGRATION_ID?.trim();
   const key = process.env.PAYNOW_INTEGRATION_KEY?.trim();
   return createPaymentService({
     store,
-    siteUrl: (process.env.SITE_URL || "https://r1vleops.vercel.app").replace(/\/$/, ""),
+    siteUrl: siteUrl(),
     paynow: id && key ? paynowClient({ integrationId: id, integrationKey: key }) : null,
     paynowTestEmail: process.env.PAYNOW_MODE === "test" ? process.env.PAYNOW_TEST_EMAIL?.trim() || null : null,
     wallets: usdcWallets(),
     rpc: Object.fromEntries(USDC_CHAIN_IDS.map((c) => [c, process.env[`USDC_RPC_${c.toUpperCase()}`] ?? ""])),
-    onPaid: (order, p) => notifier.notify({ kind: "payment", order, amountUsd: p.amountUsd, paymentKind: p.kind, via: p.via }),
+    onPaid: (order, p) => Promise.all([
+      notifier.notify({ kind: "payment", order, amountUsd: p.amountUsd, paymentKind: p.kind, via: p.via }),
+      messenger.paymentReceived(order, p.amountUsd, p.kind),
+    ]),
   });
 }

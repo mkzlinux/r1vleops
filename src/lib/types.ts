@@ -67,6 +67,8 @@ export interface Client {
   readonly company: string;
   readonly email: string;
   readonly whatsapp: string;
+  /** Client ticked "Send me updates on WhatsApp" (explicit opt-in, required by Meta and data-protection law). */
+  readonly whatsappUpdates?: boolean;
 }
 
 /** A file the client attached to an order (logo, images, brief). Bytes live in file storage, not on the order. */

@@ -195,3 +195,27 @@ Template to create in WhatsApp Manager (category **Utility**, language English, 
 Sample values for approval: `{{1}}` = `order R1V-ABCD-EFGH from Tari Moyo`, `{{2}}` = `Logo Design; total $243.00, deposit $121.50 due`.
 
 Test from /ops/settings → WhatsApp alerts → Send test alert. Sending failures are logged and never block an order or payment.
+
+### Client updates (stage 2)
+
+Clients who tick "Send me my invoice and project updates on WhatsApp" (unticked by default) get template messages. Create these four in WhatsApp Manager (category **Utility**, English), wait for approval, then set `WHATSAPP_CLIENT_UPDATES=on` and redeploy.
+
+| Name | Body | Sample values |
+|---|---|---|
+| `r1vle_invoice` | Hi {{1}}, your R1VLE invoice {{2}} is ready: total {{3}}, deposit {{4}} to start. Pay and track it here: {{5}} Reply to this message if you have any questions. | Tari · R1VLE-INV-2026-005 · $243.00 · $121.50 · https://r1vle.co.zw/invoice/R1V-ABCD-EFGH |
+| `r1vle_payment_received` | Hi {{1}}, we received your {{2}} of {{3}} for {{4}}. Thank you. Track your project here: {{5}} Reply to this message if you have any questions. | Tari · deposit · $121.50 · R1VLE-INV-2026-005 · https://r1vle.co.zw/invoice/R1V-ABCD-EFGH |
+| `r1vle_progress` | Hi {{1}}, an update on your R1VLE project {{2}}: {{3}} Progress: {{4}}. Details: {{5}} Reply to this message if you have any questions. | Tari · R1V-ABCD-EFGH · In progress. First concepts are ready. · 40% · https://r1vle.co.zw/track?code=R1V-ABCD-EFGH |
+| `r1vle_ticket_reply` | Hi {{1}}, we have replied to your R1VLE ticket {{2}}: {{3}} View it and accept here: {{4}} Reply to this message if you have any questions. | Tari · R1Q-AAAA-BBBB · our price is $400.00. · https://r1vle.co.zw/quote/R1Q-AAAA-BBBB |
+
+Sent automatically on: order placed or offer accepted (invoice), payment confirmed, operator progress update, operator ticket reply.
+
+### Incoming messages and the Ops inbox
+
+Meta app → WhatsApp → Configuration → Webhook:
+
+- Callback URL: `https://<site>/api/whatsapp/webhook`
+- Verify token: any random string, also set as `WHATSAPP_VERIFY_TOKEN` in Vercel
+- Subscribe to the **messages** field
+- Set `WHATSAPP_APP_SECRET` (sensitive) to the app secret from App settings → Basic; unsigned or wrongly signed requests are rejected
+
+Messages are stored in D1 (`wa_messages`), forwarded to you as an alert, and shown in /ops/whatsapp, where you can reply for 24 hours after the client's last message.

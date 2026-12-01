@@ -10,6 +10,7 @@ export type OpsEvent =
   | { readonly kind: "payment"; readonly order: Order; readonly amountUsd: number; readonly paymentKind: "deposit" | "balance"; readonly via: string }
   | { readonly kind: "ticket"; readonly quote: Quote }
   | { readonly kind: "agreement"; readonly agreement: Agreement }
+  | { readonly kind: "whatsapp"; readonly name: string; readonly number: string; readonly body: string }
   | { readonly kind: "test" };
 
 export interface Alert { readonly headline: string; readonly details: string }
@@ -42,6 +43,8 @@ export function describeEvent(e: OpsEvent): Alert {
       const a = e.agreement;
       return { headline: `${KIND_LABEL[a.kind]} signed by ${who(a.signer)}`, details: `agreement ${a.code}${a.refCode ? ` for ${a.refCode}` : ""}` };
     }
+    case "whatsapp":
+      return { headline: `WhatsApp from ${e.name || "a client"} (+${e.number})`, details: `"${e.body}". Reply from the Ops inbox` };
     case "test":
       return { headline: "test alert", details: "WhatsApp alerts are connected" };
   }

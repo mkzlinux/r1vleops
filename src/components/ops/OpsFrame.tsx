@@ -3,11 +3,11 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { isCloudflareBackend, isSupabaseConfigured } from "@/lib/data";
-import { Chip, Coin, Film, Plus, Shield, Users } from "../Icons";
+import { Chip, Coin, Film, Plus, Shield, Users, WhatsApp } from "../Icons";
 import { Brand } from "../site/SiteChrome";
 import { OpsBackground } from "./OpsBackground";
 
-export type OpsNavId = "overview" | "security" | "intelligence" | "creative" | "deals" | "hq" | "agreements" | "new" | "settings";
+export type OpsNavId = "overview" | "security" | "intelligence" | "creative" | "deals" | "hq" | "agreements" | "whatsapp" | "new" | "settings";
 
 const NAV: readonly { id: OpsNavId; href: string; label: string; icon: ReactNode }[] = [
   { id: "overview", href: "/ops", label: "Overview", icon: <GridIcon /> },
@@ -15,6 +15,7 @@ const NAV: readonly { id: OpsNavId; href: string; label: string; icon: ReactNode
   { id: "intelligence", href: "/ops/intelligence", label: "Intelligence", icon: <Chip size={18} /> },
   { id: "creative", href: "/ops/creative", label: "Creative Studio", icon: <Film size={18} /> },
   { id: "deals", href: "/ops/deals", label: "Deals", icon: <Coin size={18} /> },
+  { id: "whatsapp", href: "/ops/whatsapp", label: "WhatsApp", icon: <WhatsApp size={18} /> },
   { id: "agreements", href: "/ops/agreements", label: "Agreements", icon: <DocIcon /> },
   { id: "hq", href: "/ops/hq", label: "Team & HQ", icon: <Users size={18} /> },
 ];

@@ -1,4 +1,4 @@
-import { getBackend, readJson, requireOperator, requireSameOrigin, respond } from "@/server/backend";
+import { getBackend, messageClient, readJson, requireOperator, requireSameOrigin, respond } from "@/server/backend";
 import { StoreError } from "@/server/sqlStore";
 import { parseAdvance } from "@/server/validate";
 
@@ -12,7 +12,12 @@ export function PATCH(req: Request, ctx: { params: Promise<{ id: string }> }) {
     const { id } = await ctx.params;
     const body = await readJson<Record<string, unknown>>(req);
     const { store } = await getBackend();
-    if (body.action === "advance") return store.advanceOrder(id, parseAdvance(body));
+    if (body.action === "advance") {
+      const change = parseAdvance(body);
+      const order = await store.advanceOrder(id, change);
+      if (body.notifyClient !== false) messageClient((m) => m.progress(order, change.note));
+      return order;
+    }
     if (body.action === "assign") {
       const workerId = body.workerId === null ? null : typeof body.workerId === "string" ? body.workerId : undefined;
       if (workerId === undefined) throw new StoreError("Invalid worker.");

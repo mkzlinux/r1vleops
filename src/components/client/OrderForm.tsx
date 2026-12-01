@@ -13,6 +13,7 @@ import { useBucket } from "../bucket/BucketProvider";
 import { ArrowUpRight, BucketIcon, Close, Upload } from "../Icons";
 import { TERMS_REQUIRED, TermsCheckbox } from "../legal/TermsCheckbox";
 import { AcceptedPayments } from "./PayLogos";
+import { WhatsAppOptIn } from "./WhatsAppOptIn";
 import { isCloudflareBackend } from "@/lib/data";
 import { getPaymentOptions } from "@/lib/data/paymentsApi";
 import type { UsdcChain } from "@/lib/payments";
@@ -78,6 +79,7 @@ export function OrderForm() {
   const [status, setStatus] = useState<"idle" | "placing" | "uploading">("idle");
   const [returningName, setReturningName] = useState<string | null>(null);
   const [acceptTerms, setAcceptTerms] = useState(false);
+  const [waUpdates, setWaUpdates] = useState(false);
   const [chains, setChains] = useState<readonly UsdcChain[]>([]);
   useEffect(() => {
     if (!isCloudflareBackend) return;
@@ -108,7 +110,7 @@ export function OrderForm() {
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (honeypot) return;
-    const input = { client, brief, items: bucket, region, acceptTerms };
+    const input = { client: { ...client, whatsappUpdates: waUpdates }, brief, items: bucket, region, acceptTerms };
     const problems = [...validateNewOrder(input), ...validateFiles(files), ...(acceptTerms ? [] : [TERMS_REQUIRED])];
     setErrors(problems);
     if (problems.length > 0) return;
@@ -176,6 +178,7 @@ export function OrderForm() {
         <div className="dep"><small>Due now to start · {COMPANY.depositPct}% deposit</small><div className="big">{formatUsd(priced.deposit)}</div><small>Balance {formatUsd(priced.balance)} on delivery</small></div>
         <div><small>Total</small><div className="big total">{formatUsd(priced.total)}</div></div>
         <p className="sum-note">Want a different price? <Link href="/pricing">Negotiate from your bucket</Link> before checking out.</p>
+        <WhatsAppOptIn id="o-wa-updates" checked={waUpdates} onChange={setWaUpdates} isDark />
         <TermsCheckbox id="o-terms" checked={acceptTerms} onChange={setAcceptTerms} isDark />
         {errors.length > 0 && <div className="error-box" role="alert">{errors.map((x) => <div key={x}>{x}</div>)}</div>}
         <button className="btn btn-lime" type="submit" disabled={status !== "idle"}>
