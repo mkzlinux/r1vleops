@@ -171,7 +171,7 @@ function whatsappFromEnv(): WhatsAppClient | null {
   return token && phoneNumberId ? whatsappClient({ token, phoneNumberId, apiVersion: process.env.WHATSAPP_API_VERSION?.trim() || undefined }) : null;
 }
 
-const siteUrl = () => (process.env.SITE_URL || "https://r1vleops.vercel.app").replace(/\/$/, "");
+const siteUrl = () => (process.env.SITE_URL || "https://www.r1vle.com").replace(/\/$/, "");
 
 /** Client updates go out only with WHATSAPP_CLIENT_UPDATES=on, i.e. after Meta approved the templates. */
 function messengerFromEnv(whatsapp: WhatsAppClient | null): ClientMessenger {

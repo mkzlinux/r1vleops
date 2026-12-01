@@ -204,10 +204,10 @@ Clients who tick "Send me my invoice and project updates on WhatsApp" (unticked 
 
 | Name | Body | Sample values |
 |---|---|---|
-| `r1vle_invoice` | Hi {{1}}, your R1VLE invoice {{2}} is ready: total {{3}}, deposit {{4}} to start. Pay and track it here: {{5}} Reply to this message if you have any questions. | Tari · R1VLE-INV-2026-005 · $243.00 · $121.50 · https://r1vle.co.zw/invoice/R1V-ABCD-EFGH |
-| `r1vle_payment_received` | Hi {{1}}, we received your {{2}} of {{3}} for {{4}}. Thank you. Track your project here: {{5}} Reply to this message if you have any questions. | Tari · deposit · $121.50 · R1VLE-INV-2026-005 · https://r1vle.co.zw/invoice/R1V-ABCD-EFGH |
-| `r1vle_progress` | Hi {{1}}, an update on your R1VLE project {{2}}: {{3}} Progress: {{4}}. Details: {{5}} Reply to this message if you have any questions. | Tari · R1V-ABCD-EFGH · In progress. First concepts are ready. · 40% · https://r1vle.co.zw/track?code=R1V-ABCD-EFGH |
-| `r1vle_ticket_reply` | Hi {{1}}, we have replied to your R1VLE ticket {{2}}: {{3}} View it and accept here: {{4}} Reply to this message if you have any questions. | Tari · R1Q-AAAA-BBBB · our price is $400.00. · https://r1vle.co.zw/quote/R1Q-AAAA-BBBB |
+| `r1vle_invoice` | Hi {{1}}, your R1VLE invoice {{2}} is ready: total {{3}}, deposit {{4}} to start. Pay and track it here: {{5}} Reply to this message if you have any questions. | Tari · R1VLE-INV-2026-005 · $243.00 · $121.50 · https://www.r1vle.com/invoice/R1V-ABCD-EFGH |
+| `r1vle_payment_received` | Hi {{1}}, we received your {{2}} of {{3}} for {{4}}. Thank you. Track your project here: {{5}} Reply to this message if you have any questions. | Tari · deposit · $121.50 · R1VLE-INV-2026-005 · https://www.r1vle.com/invoice/R1V-ABCD-EFGH |
+| `r1vle_progress` | Hi {{1}}, an update on your R1VLE project {{2}}: {{3}} Progress: {{4}}. Details: {{5}} Reply to this message if you have any questions. | Tari · R1V-ABCD-EFGH · In progress. First concepts are ready. · 40% · https://www.r1vle.com/track?code=R1V-ABCD-EFGH |
+| `r1vle_ticket_reply` | Hi {{1}}, we have replied to your R1VLE ticket {{2}}: {{3}} View it and accept here: {{4}} Reply to this message if you have any questions. | Tari · R1Q-AAAA-BBBB · our price is $400.00. · https://www.r1vle.com/quote/R1Q-AAAA-BBBB |
 
 Sent automatically on: order placed or offer accepted (invoice), payment confirmed, operator progress update, operator ticket reply.
 
