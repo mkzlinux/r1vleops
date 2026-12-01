@@ -110,6 +110,35 @@ function TwoStep() {
   );
 }
 
+/** WhatsApp alerts: shows whether Meta settings are in place and sends a test message. */
+function WhatsAppAlerts() {
+  const [enabled, setEnabled] = useState<boolean | null>(null);
+  const [result, setResult] = useState<string | null>(null);
+  const [isBusy, setIsBusy] = useState(false);
+  useEffect(() => { call<{ enabled: boolean }>("/api/ops/whatsapp").then((r) => setEnabled(r.enabled)).catch(() => setEnabled(false)); }, []);
+  const test = async () => {
+    setIsBusy(true); setResult(null);
+    try {
+      const r = await call<{ sent: boolean; reason: string | null }>("/api/ops/whatsapp", { method: "POST", body: {} });
+      setResult(r.sent ? "Sent. Check your WhatsApp." : r.reason ?? "Not sent.");
+    } catch (e: unknown) { setResult(e instanceof Error ? e.message : "Couldn't send."); } finally { setIsBusy(false); }
+  };
+  if (enabled === null) return <p className="dim">Loading…</p>;
+  return (
+    <div className="mfa">
+      <div className="mfa-head">
+        <span className={`stage-pill ${enabled ? "deposit_confirmed" : "awaiting_deposit"}`}>{enabled ? "On" : "Off"}</span>
+        <div>
+          <b>WhatsApp alerts</b>
+          <p className="dim">{enabled ? "You get a WhatsApp message for every new order, payment, ticket and signed agreement." : "Not connected yet. Add WHATSAPP_TOKEN, WHATSAPP_PHONE_NUMBER_ID and OPS_WHATSAPP_TO in Vercel, then redeploy."}</p>
+        </div>
+      </div>
+      {enabled && <button type="button" className="btn btn-dark" onClick={test} disabled={isBusy}><span>{isBusy ? "Sending…" : "Send test alert"}</span></button>}
+      {result && <p className="dim" role="status">{result}</p>}
+    </div>
+  );
+}
+
 export function SettingsView() {
   return (
     <OpsFrame active="settings">
@@ -123,6 +152,7 @@ export function SettingsView() {
           <div className="room-panel mfa-panel">
             {isCloudflareBackend ? <TwoStep /> : <p className="dim">Two-step sign-in is available on the live (Cloudflare) backend. Demo mode has no sign-in.</p>}
           </div>
+          {isCloudflareBackend && <div className="room-panel mfa-panel"><WhatsAppAlerts /></div>}
         </section>
       </div>
     </OpsFrame>

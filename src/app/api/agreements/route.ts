@@ -1,4 +1,4 @@
-import { getBackend, rateLimit, readJson, requireSameOrigin, respond, signingContext } from "@/server/backend";
+import { alertOperator, getBackend, rateLimit, readJson, requireSameOrigin, respond, signingContext } from "@/server/backend";
 import { toPublicAgreement } from "@/server/agreementStore";
 import { parseSignRequest } from "@/server/validate";
 
@@ -10,6 +10,8 @@ export function POST(req: Request) {
     await requireSameOrigin();
     await rateLimit("sign", { limit: 10, windowMs: 60 * 60 * 1000 });
     const request = parseSignRequest(await readJson(req, 16_000));
-    return toPublicAgreement(await (await getBackend()).agreements.sign(request, await signingContext()));
+    const agreement = await (await getBackend()).agreements.sign(request, await signingContext());
+    alertOperator({ kind: "agreement", agreement });
+    return toPublicAgreement(agreement);
   }, 201);
 }

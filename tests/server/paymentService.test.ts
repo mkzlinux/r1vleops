@@ -16,7 +16,7 @@ async function signed(fields: [string, string][]): Promise<string> {
   return toFormBody([...fields, ["hash", await paynowHash(fields, KEY)]]);
 }
 
-function setup(opts: { paynowStatus?: string; logs?: unknown[]; xrplTxs?: unknown[]; solanaTxs?: unknown[]; stellarRecords?: unknown[]; clock?: { t: Date }; testEmail?: string } = {}) {
+function setup(opts: { paynowStatus?: string; logs?: unknown[]; xrplTxs?: unknown[]; solanaTxs?: unknown[]; stellarRecords?: unknown[]; clock?: { t: Date }; testEmail?: string; onPaid?: (...a: unknown[]) => Promise<unknown> } = {}) {
   const clock = opts.clock ?? { t: T0 };
   const now = () => clock.t;
   const sql = sqliteClient();
@@ -49,7 +49,7 @@ function setup(opts: { paynowStatus?: string; logs?: unknown[]; xrplTxs?: unknow
     store, payments: createPaymentStore(sql, now), now, siteUrl: "https://r1vle.test",
     paynow: paynowClient({ integrationId: "1201", integrationKey: KEY }, fakeFetch),
     paynowTestEmail: opts.testEmail ?? null,
-    wallets: WALLETS, rpc: { base: "https://rpc.base.test", bsc: "https://rpc.bsc.test", xrpl: "https://rpc.xrpl.test", solana: "https://rpc.sol.test", stellar: "https://horizon.test" }, fetcher: fakeFetch,
+    wallets: WALLETS, rpc: { base: "https://rpc.base.test", bsc: "https://rpc.bsc.test", xrpl: "https://rpc.xrpl.test", solana: "https://rpc.sol.test", stellar: "https://horizon.test" }, fetcher: fakeFetch, onPaid: opts.onPaid,
   });
   return { store, service, sent, clock };
 }
@@ -224,5 +224,18 @@ describe("payment service", () => {
     expect((await store.findOrderByCode(a.trackingCode, { includeContact: false }))?.stage).toBe("deposit_confirmed");
     expect((await store.findOrderByCode(b.trackingCode, { includeContact: false }))?.stage).toBe("deposit_confirmed");
     expect((await service.checkPending()).checked).toBe(0);
+  });
+
+  test("the operator is alerted once per confirmed payment, and a failing alert never undoes it", async () => {
+    const calls: unknown[][] = [];
+    const { store, service } = setup({ onPaid: async (...a) => { calls.push(a); throw new Error("WhatsApp down"); } });
+    const order = await placeOrder(store);
+    const { payment } = await service.start(order.trackingCode, { kind: "deposit", method: "paynow", channel: "web" });
+    const result = await signed([["reference", payment.id], ["paynowreference", "PN9"], ["amount", "25.50"], ["status", "Paid"], ["pollurl", "https://www.paynow.co.zw/x"]]);
+    await service.handlePaynowResult(result);
+    await service.handlePaynowResult(result); // Paynow retries the same callback
+    expect(calls).toHaveLength(1);
+    expect(calls[0][1]).toEqual({ amountUsd: 25.5, kind: "deposit", via: expect.any(String) });
+    expect((await store.findOrderByCode(order.trackingCode, { includeContact: false }))?.stage).toBe("deposit_confirmed");
   });
 });

@@ -33,6 +33,8 @@ export interface PaymentServiceDeps {
   readonly wallets: Partial<Record<UsdcChain, string>>;
   readonly rpc?: Partial<Record<UsdcChain, string>>;
   readonly fetcher?: typeof fetch;
+  /** Called once per payment after it is confirmed and applied (e.g. to alert the operator). */
+  readonly onPaid?: (order: Order, payment: { amountUsd: number; kind: PaymentKind; via: string }) => Promise<unknown>;
 }
 
 /** Starts and confirms invoice payments. Prices always come from the stored order, never from the browser. */
@@ -59,6 +61,11 @@ export function createPaymentService(deps: PaymentServiceDeps) {
       await deps.store.advanceOrder(order.id, { stage: "deposit_confirmed", progress: Math.max(order.progress, 5), note });
     } else if (p.kind === "balance" && order.stage !== "closed") {
       await deps.store.advanceOrder(order.id, { stage: "closed", progress: 100, note });
+    }
+    try {
+      await deps.onPaid?.(order, { amountUsd: p.amountUsd, kind: p.kind, via: CHANNEL_LABEL[p.channel] ?? p.channel });
+    } catch (err: unknown) {
+      console.error("onPaid hook failed:", err instanceof Error ? err.message : err); // the payment is already recorded
     }
   };
 

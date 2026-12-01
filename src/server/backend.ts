@@ -1,6 +1,6 @@
 import "server-only";
 import { cookies, headers } from "next/headers";
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { SESSION_COOKIE, verifySessionToken } from "./auth";
 import { r2Client, r2SecretFromToken } from "./r2";
 import { hitRateLimit, type RateLimitOptions } from "./rateLimit";
@@ -13,6 +13,8 @@ import { createMfaStore, type MfaStore } from "./mfaStore";
 import { paynowClient } from "./paynow";
 import { createQuoteStore, type QuoteStore } from "./quoteStore";
 import { createAgreementStore, type AgreementStore, type SigningContext } from "./agreementStore";
+import { createNotifier, type Notifier, type OpsEvent } from "./notify";
+import { whatsappClient } from "./whatsapp";
 import { StoreError, createSqlStore, type SqlStore } from "./sqlStore";
 
 /** Required server env for the Cloudflare backend. Values never reach the browser. */
@@ -29,7 +31,7 @@ export class HttpError extends Error {
   constructor(readonly status: number, message: string, readonly extra: Record<string, unknown> = {}) { super(message); }
 }
 
-interface Backend { sql: SqlClient; store: SqlStore; r2: ReturnType<typeof r2Client>; payments: PaymentService; quotes: QuoteStore; mfa: MfaStore; agreements: AgreementStore }
+interface Backend { sql: SqlClient; store: SqlStore; r2: ReturnType<typeof r2Client>; payments: PaymentService; quotes: QuoteStore; mfa: MfaStore; agreements: AgreementStore; notifier: Notifier }
 let backend: Promise<Backend> | null = null;
 
 export function getBackend(): Promise<Backend> {
@@ -39,7 +41,8 @@ export function getBackend(): Promise<Backend> {
     const sql = d1HttpClient({ accountId, databaseId: env("CLOUDFLARE_D1_DATABASE_ID"), apiToken, apiBase: process.env.CLOUDFLARE_API_BASE });
     const r2 = r2Client({ accountId, bucket: process.env.R2_BUCKET || "r1vleops-order-files", accessKeyId: env("CLOUDFLARE_API_TOKEN_ID"), secretAccessKey: await r2SecretFromToken(apiToken) });
     const store = createSqlStore(sql, { blobs: r2.blobs });
-    return { sql, r2, store, payments: paymentServiceFor(store), quotes: createQuoteStore(sql, store), mfa: createMfaStore(sql, process.env.OPS_SESSION_SECRET ?? ""), agreements: createAgreementStore(sql) };
+    const notifier = notifierFromEnv();
+    return { sql, r2, store, notifier, payments: paymentServiceFor(store, notifier), quotes: createQuoteStore(sql, store), mfa: createMfaStore(sql, process.env.OPS_SESSION_SECRET ?? ""), agreements: createAgreementStore(sql) };
   })().catch((err: unknown) => { backend = null; throw err; });
   return backend;
 }
@@ -154,7 +157,29 @@ function usdcWallets(): Partial<Record<UsdcChain, string>> {
 }
 
 /** Paynow and USDC are each enabled only when their settings are present. */
-function paymentServiceFor(store: SqlStore): PaymentService {
+/**
+ * WhatsApp alerts to the operator. On only when all of these are set:
+ * WHATSAPP_TOKEN, WHATSAPP_PHONE_NUMBER_ID, OPS_WHATSAPP_TO (+ optional WHATSAPP_ALERT_TEMPLATE, WHATSAPP_TEMPLATE_LANG).
+ */
+function notifierFromEnv(): Notifier {
+  const token = process.env.WHATSAPP_TOKEN?.trim();
+  const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID?.trim();
+  return createNotifier({
+    whatsapp: token && phoneNumberId ? whatsappClient({ token, phoneNumberId, apiVersion: process.env.WHATSAPP_API_VERSION?.trim() || undefined }) : null,
+    to: process.env.OPS_WHATSAPP_TO?.trim() || null,
+    template: process.env.WHATSAPP_ALERT_TEMPLATE?.trim() || "r1vle_ops_alert",
+    language: process.env.WHATSAPP_TEMPLATE_LANG?.trim() || "en",
+  });
+}
+
+/** Sends an operator alert after the response has gone out, so clients never wait on WhatsApp. */
+export function alertOperator(event: OpsEvent): void {
+  after(async () => {
+    try { await (await getBackend()).notifier.notify(event); } catch (err: unknown) { console.error("alert failed", err); }
+  });
+}
+
+function paymentServiceFor(store: SqlStore, notifier: Notifier): PaymentService {
   const id = process.env.PAYNOW_INTEGRATION_ID?.trim();
   const key = process.env.PAYNOW_INTEGRATION_KEY?.trim();
   return createPaymentService({
@@ -164,5 +189,6 @@ function paymentServiceFor(store: SqlStore): PaymentService {
     paynowTestEmail: process.env.PAYNOW_MODE === "test" ? process.env.PAYNOW_TEST_EMAIL?.trim() || null : null,
     wallets: usdcWallets(),
     rpc: Object.fromEntries(USDC_CHAIN_IDS.map((c) => [c, process.env[`USDC_RPC_${c.toUpperCase()}`] ?? ""])),
+    onPaid: (order, p) => notifier.notify({ kind: "payment", order, amountUsd: p.amountUsd, paymentKind: p.kind, via: p.via }),
   });
 }

@@ -1,4 +1,4 @@
-import { getBackend, rateLimit, readJson, recordTermsAcceptance, requestLocation, requireSameOrigin, respond } from "@/server/backend";
+import { alertOperator, getBackend, rateLimit, readJson, recordTermsAcceptance, requestLocation, requireSameOrigin, respond } from "@/server/backend";
 import { toPublicQuote } from "@/server/quoteStore";
 import { parseCustomRequest, requireTermsAccepted } from "@/server/validate";
 
@@ -15,6 +15,7 @@ export function POST(req: Request) {
     const request = { ...parseCustomRequest(body), region };
     const quote = await (await getBackend()).quotes.createCustom(request);
     await recordTermsAcceptance(request.client, quote.code);
+    alertOperator({ kind: "ticket", quote });
     return toPublicQuote(quote);
   }, 201);
 }

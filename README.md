@@ -175,3 +175,23 @@ no part. VPNs can mask a location, so a Zimbabwean on a foreign VPN simply sees 
 | Payments | Paynow hashes verified, amounts re-checked, one proof settles one payment, webhook rate limited. |
 
 Residual: `script-src` allows inline scripts (Next.js bootstrap); a per-request nonce would remove that but makes every page dynamic. VPNs can mask location for regional pricing. Rotate `OPS_SESSION_SECRET` to sign out every session.
+
+## WhatsApp alerts (Meta WhatsApp Cloud API)
+
+The operator gets a WhatsApp message for every new order, confirmed payment, negotiation/custom ticket and signed NDA/authorization. Off until these Vercel env vars are set (Production), then redeploy:
+
+| Variable | Value |
+|---|---|
+| `WHATSAPP_TOKEN` (sensitive) | Permanent System User access token with `whatsapp_business_messaging` |
+| `WHATSAPP_PHONE_NUMBER_ID` | The Phone number ID from WhatsApp Manager → API Setup (not the phone number) |
+| `OPS_WHATSAPP_TO` | Your own number to receive alerts, e.g. `263713619305` |
+| `WHATSAPP_ALERT_TEMPLATE` | Optional, default `r1vle_ops_alert` |
+| `WHATSAPP_TEMPLATE_LANG` | Optional, default `en` |
+
+Template to create in WhatsApp Manager (category **Utility**, language English, name `r1vle_ops_alert`):
+
+> New on R1VLE: {{1}}. Details: {{2}}. Review it in your dashboard.
+
+Sample values for approval: `{{1}}` = `order R1V-ABCD-EFGH from Tari Moyo`, `{{2}}` = `Logo Design; total $243.00, deposit $121.50 due`.
+
+Test from /ops/settings → WhatsApp alerts → Send test alert. Sending failures are logged and never block an order or payment.

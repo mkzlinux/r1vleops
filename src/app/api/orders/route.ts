@@ -1,4 +1,4 @@
-import { getBackend, rateLimit, readJson, recordTermsAcceptance, requestLocation, requireSameOrigin, respond } from "@/server/backend";
+import { alertOperator, getBackend, rateLimit, readJson, recordTermsAcceptance, requestLocation, requireSameOrigin, respond } from "@/server/backend";
 import { parseNewOrder, requireTermsAccepted } from "@/server/validate";
 
 export const dynamic = "force-dynamic";
@@ -14,6 +14,7 @@ export function POST(req: Request) {
     const input = { ...parseNewOrder(body), region: location.region, country: location.country };
     const order = await (await getBackend()).store.createOrder(input);
     await recordTermsAcceptance(input.client, order.trackingCode);
+    alertOperator({ kind: "order", order });
     return order;
   }, 201);
 }
