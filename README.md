@@ -1,5 +1,7 @@
 # r1vleops
 
+> Picking this project up in a new session? Start with [docs/HANDOFF.md](docs/HANDOFF.md).
+
 R1VLE's public site and the founder's operations campus.
 
 | Part | Where | Stack |
