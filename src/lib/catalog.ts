@@ -2,7 +2,7 @@ import type { Department, DepartmentId, Service } from "./types";
 
 export const COMPANY = {
   name: "R1VLE",
-  legalName: "R1VLE Holdings",
+  legalName: "R1VLE",
   tagline: "Infrastructure behind the invisible",
   email: "hello@r1vle.com",
   phoneDisplay: "+263 71 361 9305",
