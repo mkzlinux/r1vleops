@@ -6,7 +6,7 @@ import { HttpError, clientIp, getBackend, rateLimit, readJson, requireSameOrigin
 export const dynamic = "force-dynamic";
 
 /** Origins allowed to upload client files straight to R2 (set on each operator sign-in). */
-const SITE_ORIGINS = ["https://www.r1vle.com", "https://r1vle.com", "https://r1vleops.vercel.app"];
+const SITE_ORIGINS = ["https://www.r1vle.com", "https://ops.r1vle.com", "https://r1vle.com", "https://r1vleops.vercel.app"];
 const FAILURE_DELAY_MS = 800;
 
 export function POST(req: Request) {

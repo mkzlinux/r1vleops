@@ -1,7 +1,7 @@
 # R1VLE handoff (for the next session)
 
 Branch: `claude/relaxed-tesla-2zdo8e` (deployed to Vercel production by hand, project `r1vleops`).
-Live: https://www.r1vle.com (r1vle.com redirects to www; r1vleops.vercel.app still works). Ops dashboard: `/ops` (password + optional 2FA in `/ops/settings`).
+Live: https://www.r1vle.com (r1vle.com redirects to www; r1vleops.vercel.app still works). Ops dashboard: https://ops.r1vle.com (www.r1vle.com/ops redirects there; r1vleops.vercel.app/ops still works as a fallback) (password + optional 2FA in `/ops/settings`).
 
 ## Done
 

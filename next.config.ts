@@ -37,6 +37,11 @@ const SECURITY_HEADERS = [
 
 const PRIVATE = [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }];
 
+/** The operator dashboard lives on its own subdomain; the public site never serves it. */
+const OPS_HOST = "ops.r1vle.com";
+const ON_OPS = [{ type: "host" as const, value: OPS_HOST }];
+const ON_SITE = [{ type: "host" as const, value: "(www\\.)?r1vle\\.com" }];
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
@@ -51,7 +56,17 @@ const nextConfig: NextConfig = {
       { source: "/orders", headers: PRIVATE },
       { source: "/track", headers: PRIVATE },
       { source: "/api/:path*", headers: [...PRIVATE, { key: "Cache-Control", value: "no-store" }] },
+      { source: "/:path*", has: ON_OPS, headers: PRIVATE },
     ];
+  },
+  async redirects() {
+    return [
+      { source: "/ops", has: ON_SITE, destination: `https://${OPS_HOST}/`, permanent: false },
+      { source: "/ops/:path*", has: ON_SITE, destination: `https://${OPS_HOST}/ops/:path*`, permanent: false },
+    ];
+  },
+  async rewrites() {
+    return { beforeFiles: [{ source: "/", has: ON_OPS, destination: "/ops" }], afterFiles: [], fallback: [] };
   },
 };
 
