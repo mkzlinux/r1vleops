@@ -103,7 +103,7 @@ export function DealsView() {
     { id: "open", label: `Open ${open.length}` },
     { id: "offers", label: `Offers out ${quotes.filter((q) => TAB_OF(q) === "offers").length}` },
     { id: "won", label: `Won ${won.length}` },
-    { id: "declined", label: "Declined" },
+    { id: "declined", label: `Declined ${quotes.filter((q) => TAB_OF(q) === "declined").length}` },
   ];
 
   return (

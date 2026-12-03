@@ -177,9 +177,11 @@ export function NewOrderView() {
             <label className="dr-range">Message with the offer (optional)<input className="g-input" value={message} onChange={(e) => setMessage(e.target.value)} placeholder="As discussed on our call" /></label>
           </div>
 
-          {errors.length > 0 && <div className="g-error" role="alert">{errors.map((x) => <div key={x}>{x}</div>)}</div>}
-          <button type="submit" className="btn btn-lime new-cta" disabled={isBusy}><span>{isBusy ? "Working…" : "Create invoice now"}</span><span className="arrow"><ArrowUpRight size={16} /></span></button>
-          <button type="button" className="btn btn-dark new-cta" disabled={isBusy} onClick={() => void submit("offer")()}><span>Send as offer instead</span><span className="arrow"><ArrowUpRight size={16} /></span></button>
+          <div className="new-actions">
+            {errors.length > 0 && <div className="g-error" role="alert">{errors.map((x) => <div key={x}>{x}</div>)}</div>}
+            <button type="submit" className="btn btn-lime new-cta" disabled={isBusy}><span>{isBusy ? "Working…" : "Create invoice now"}</span><span className="arrow"><ArrowUpRight size={16} /></span></button>
+            <button type="button" className="btn btn-dark new-cta" disabled={isBusy} onClick={() => void submit("offer")()}><span>Send as offer instead</span><span className="arrow"><ArrowUpRight size={16} /></span></button>
+          </div>
           <p className="dim">An offer lets the client review the bucket and accept with one tap; the invoice is created when they do.</p>
         </aside>
       </form>

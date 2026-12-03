@@ -49,6 +49,7 @@ button.ops-avatar { cursor: pointer; }
 .tl-values b { font-size: clamp(22px, 2.6vw, 30px); font-weight: 300; }
 .tl-values span { display: block; font-size: 10.5px; color: rgba(255, 255, 255, 0.55); text-transform: uppercase; letter-spacing: 0.12em; }
 .tl-values .today b { font-weight: 700; color: var(--signal); }
+.ops-sky .tl-quiet { margin: 0 auto; max-width: none; text-align: center; font-size: 14px; color: rgba(255, 255, 255, 0.6); }
 .tl-wave { position: relative; height: 110px; margin: 6px 0 4px; }
 .tl-wave svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .tl-marker { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--signal); box-shadow: 0 0 0 6px rgba(200, 245, 59, 0.25), 0 0 30px var(--signal); }
@@ -229,6 +230,11 @@ textarea.g-input { min-height: 72px; resize: vertical; }
 .new-step span { min-width: 24px; text-align: center; font-weight: 700; }
 .new-summary { position: sticky; top: 90px; }
 .new-cta { width: 100%; justify-content: space-between; }
+.new-actions { display: grid; gap: 8px; }
+/* On wide screens the draft panel scrolls inside itself; keep its two actions in view. */
+@media (min-width: 1101px) {
+  .new-actions { position: sticky; bottom: -20px; z-index: 1; margin: 0 -20px; padding: 14px 20px 20px; background: linear-gradient(rgba(255, 255, 255, 0), #fff 16px); }
+}
 .new-region button { flex: 1; }
 .new-done { display: grid; gap: 18px; margin-top: clamp(10px, 2vw, 22px); }
 .new-share { display: grid; gap: 14px; padding: 20px; }

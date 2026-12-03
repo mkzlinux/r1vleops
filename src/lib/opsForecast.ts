@@ -17,7 +17,7 @@ export function forecast(orders: readonly Order[], now: Date): Forecast {
   const thisWeek = orders.filter((o) => now.getTime() - new Date(o.createdAt).getTime() < 7 * 86_400_000).length;
 
   const headline = s.requests > 0
-    ? `Busy front with ${plural(s.requests, "new request")}`
+    ? `${plural(s.requests, "new request")} waiting`
     : s.active > 0
       ? `Steady build, ${plural(s.active, "project")} in flight`
       : "Clear skies, quiet pipeline";

@@ -37,13 +37,17 @@ function Timeline({ days, markerRef }: { days: readonly DayActivity[]; markerRef
   const todayIdx = days.findIndex((d) => d.isToday);
   return (
     <div className="timeline" aria-label="Activity over the last 7 days">
-      <div className="tl-values">
-        {days.map((d) => (
-          <div key={d.label + d.isToday} className={d.isToday ? "today" : ""}>
-            <b>{d.value}</b><span>{d.value === 0 ? "calm" : d.value > 2 ? "busy" : "active"}</span>
-          </div>
-        ))}
-      </div>
+      {days.every((d) => d.value === 0) ? (
+        <p className="tl-quiet">No activity logged in the last 7 days.</p>
+      ) : (
+        <div className="tl-values">
+          {days.map((d) => (
+            <div key={d.label + d.isToday} className={d.isToday ? "today" : ""}>
+              <b>{d.value}</b><span>{d.value === 0 ? "calm" : d.value > 2 ? "busy" : "active"}</span>
+            </div>
+          ))}
+        </div>
+      )}
       <div className="tl-wave">
         <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
           <defs>

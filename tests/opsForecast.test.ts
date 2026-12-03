@@ -8,7 +8,7 @@ const now = new Date(Date.UTC(2026, 10, 25, 12));
 describe("ops forecast", () => {
   test("headline leads with new requests when there are any", () => {
     const f = forecast(seedOrders(), now);
-    expect(f.headline).toMatch(/1 new request/);
+    expect(f.headline).toBe("1 new request waiting");
     expect(f.summary).toMatch(/3 projects in production/);
     expect(f.summary).toMatch(/\$297\.50/); // pending deposit
   });
