@@ -120,6 +120,7 @@ export function SiteFooter() {
             <Link href="/pricing">Pricing</Link>
             <Link href="/about">About</Link>
             <Link href="/track">Track</Link>
+            <Link href="/security-check">Free security check</Link>
             <Link href="/legal/terms">Terms</Link>
             <Link href="/legal/privacy">Privacy</Link>
             <Link href="/legal/nda">NDA</Link>
