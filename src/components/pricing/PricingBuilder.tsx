@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { DEPARTMENTS, maxQtyFor } from "@/lib/catalog";
 import { formatUsd } from "@/lib/orders";
-import { REGIONS, priceNote, unitPrice } from "@/lib/pricing";
+import { REGIONS, annualPrice, priceNote, unitPrice } from "@/lib/pricing";
 import type { DepartmentId, Region, Service } from "@/lib/types";
 import { useBucket } from "../bucket/BucketProvider";
 import { ArrowUpRight, Check, Chip, Clock, Film, Minus, Plus, Shield } from "../Icons";
@@ -48,6 +48,7 @@ function ItemCard({ service, index }: { service: Service; index: number }) {
   const isPiece = maxQtyFor(service) > 1;
   const price = priceLabel(service, region);
   const note = priceNote(service, region);
+  const yearly = annualPrice(service, region);
   const btn = useRef<HTMLButtonElement>(null);
   return (
     <article className={`item-card dept-${service.departmentId}${qty > 0 ? " in" : ""}`} style={{ animationDelay: `${Math.min(index, 8) * 45}ms` }}>
@@ -64,6 +65,8 @@ function ItemCard({ service, index }: { service: Service; index: number }) {
         <div className="item-price">
           <small>{price.kicker}</small>
           <b>{price.amount}<em>{price.suffix}</em></b>
+          {yearly !== null && <span className="item-annual">or <b>{formatUsd(yearly).replace(".00", "")}</b> a year: 2 months free</span>}
+          {service.basis && <span className="item-basis">{service.basis}</span>}
           {note && <span className="item-deal">{note}</span>}
           <span className="item-days"><Clock size={13} /> ~{service.deliveryDays} day{service.deliveryDays === 1 ? "" : "s"}</span>
         </div>

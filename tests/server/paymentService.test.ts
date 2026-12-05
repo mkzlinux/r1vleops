@@ -55,7 +55,7 @@ function setup(opts: { paynowStatus?: string; logs?: unknown[]; xrplTxs?: unknow
 }
 
 const placeOrder = (store: ReturnType<typeof createSqlStore>) =>
-  store.createOrder({ client, brief: "", items: [{ serviceId: "cre-flyer", qty: 3 }], region: "zw" }); // $51 → deposit $25.50
+  store.createOrder({ client, brief: "", items: [{ serviceId: "cre-flyer", qty: 3 }], region: "zw" }); // $60 → deposit $30.00
 
 describe("payment service", () => {
   test("reports what is available", () => {
@@ -69,7 +69,7 @@ describe("payment service", () => {
     expect(res.instructions).toBe("Approve on your phone");
     const req = parseForm(sent[0].body);
     expect(sent[0].url).toBe("https://www.paynow.co.zw/interface/remotetransaction");
-    expect(Object.fromEntries(req)).toMatchObject({ amount: "25.50", phone: "0771234567", method: "ecocash", id: "1201", resulturl: "https://r1vle.test/api/paynow/result" });
+    expect(Object.fromEntries(req)).toMatchObject({ amount: "30.00", phone: "0771234567", method: "ecocash", id: "1201", resulturl: "https://r1vle.test/api/paynow/result" });
     expect(req.at(-1)![1]).toBe(await paynowHash(req, KEY));
     expect(res.payment.status).toBe("pending");
   });
@@ -92,7 +92,7 @@ describe("payment service", () => {
     const order = await placeOrder(store);
     const { payment } = await service.start(order.trackingCode, { kind: "deposit", method: "paynow", channel: "web" });
     await expect(service.handlePaynowResult("reference=" + payment.id + "&status=Paid&hash=FORGED")).rejects.toThrow();
-    await service.handlePaynowResult(await signed([["reference", payment.id], ["paynowreference", "PN9"], ["amount", "25.50"], ["status", "Paid"], ["pollurl", "https://www.paynow.co.zw/x"]]));
+    await service.handlePaynowResult(await signed([["reference", payment.id], ["paynowreference", "PN9"], ["amount", "30.00"], ["status", "Paid"], ["pollurl", "https://www.paynow.co.zw/x"]]));
     expect((await store.findOrderByCode(order.trackingCode, { includeContact: false }))?.stage).toBe("deposit_confirmed");
   });
 
@@ -117,7 +117,7 @@ describe("payment service", () => {
     const order = await placeOrder(store);
     const { payment } = await service.start(order.trackingCode, { kind: "deposit", method: "usdc", channel: "bsc" });
     expect(payment.payTo).toBe(WALLETS.bsc);
-    expect(payment.payAmount).toMatch(/^25\.50\d{4}$/);
+    expect(payment.payAmount).toMatch(/^30\.00\d{4}$/);
     const again = await service.start(order.trackingCode, { kind: "deposit", method: "usdc", channel: "bsc" });
     expect(again.payment.id).toBe(payment.id);
     expect((await service.refresh(order.trackingCode, payment.id)).status).toBe("pending");
@@ -135,7 +135,7 @@ describe("payment service", () => {
     const order = await placeOrder(store);
     const { payment } = await service.start(order.trackingCode, { kind: "deposit", method: "usdc", channel: "xrpl" });
     expect(payment.destinationTag).toBeGreaterThan(100000);
-    txs.push({ validated: true, tx: { TransactionType: "Payment", Destination: WALLETS.xrpl, DestinationTag: payment.destinationTag, hash: "XRPHASH" }, meta: { TransactionResult: "tesSUCCESS", delivered_amount: { currency: USDC_CHAINS.xrpl.currency, issuer: USDC_CHAINS.xrpl.issuer, value: "25.5" } } });
+    txs.push({ validated: true, tx: { TransactionType: "Payment", Destination: WALLETS.xrpl, DestinationTag: payment.destinationTag, hash: "XRPHASH" }, meta: { TransactionResult: "tesSUCCESS", delivered_amount: { currency: USDC_CHAINS.xrpl.currency, issuer: USDC_CHAINS.xrpl.issuer, value: "30" } } });
     expect((await service.refresh(order.trackingCode, payment.id)).status).toBe("paid");
   });
 
@@ -208,7 +208,7 @@ describe("payment service", () => {
     const order = await placeOrder(store);
     const { payment } = await service.start(order.trackingCode, { kind: "deposit", method: "usdc", channel: "stellar" });
     expect(payment.destinationTag).toBeGreaterThan(100000);
-    records.push({ type: "payment", to: WALLETS.stellar, asset_code: "USDC", asset_issuer: USDC_CHAINS.stellar.issuer, amount: "25.5000000", transaction_successful: true, transaction_hash: "XLMHASH", transaction: { memo: String(payment.destinationTag) } });
+    records.push({ type: "payment", to: WALLETS.stellar, asset_code: "USDC", asset_issuer: USDC_CHAINS.stellar.issuer, amount: "30.0000000", transaction_successful: true, transaction_hash: "XLMHASH", transaction: { memo: String(payment.destinationTag) } });
     expect((await service.refresh(order.trackingCode, payment.id)).status).toBe("paid");
   });
 
@@ -231,11 +231,11 @@ describe("payment service", () => {
     const { store, service } = setup({ onPaid: async (...a) => { calls.push(a); throw new Error("WhatsApp down"); } });
     const order = await placeOrder(store);
     const { payment } = await service.start(order.trackingCode, { kind: "deposit", method: "paynow", channel: "web" });
-    const result = await signed([["reference", payment.id], ["paynowreference", "PN9"], ["amount", "25.50"], ["status", "Paid"], ["pollurl", "https://www.paynow.co.zw/x"]]);
+    const result = await signed([["reference", payment.id], ["paynowreference", "PN9"], ["amount", "30.00"], ["status", "Paid"], ["pollurl", "https://www.paynow.co.zw/x"]]);
     await service.handlePaynowResult(result);
     await service.handlePaynowResult(result); // Paynow retries the same callback
     expect(calls).toHaveLength(1);
-    expect(calls[0][1]).toEqual({ amountUsd: 25.5, kind: "deposit", via: expect.any(String) });
+    expect(calls[0][1]).toEqual({ amountUsd: 30, kind: "deposit", via: expect.any(String) });
     expect((await store.findOrderByCode(order.trackingCode, { includeContact: false }))?.stage).toBe("deposit_confirmed");
   });
 });

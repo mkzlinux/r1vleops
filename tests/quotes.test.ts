@@ -19,7 +19,7 @@ describe("negotiation tickets", () => {
 
   test("prices the bucket server-side and opens with a ticket code", () => {
     const q = buildQuote(request, { services: SERVICES, now: T0, random });
-    expect(q.listTotal).toBe(243 + 4 * 58);
+    expect(q.listTotal).toBe(250 + 4 * 60);
     expect(q.proposedTotal).toBe(300);
     expect(q.status).toBe("open");
     expect(isValidQuoteCode(q.code)).toBe(true);
@@ -64,7 +64,7 @@ describe("operator-made offers and invoices", () => {
   test("an operator offer starts accepted at the chosen price, valid 14 days", () => {
     const now = new Date("2026-11-28T09:00:00Z");
     const q = buildOffer({ client, items: [{ serviceId: "cre-logo", qty: 1 }], region: "zw", note: "Walk-in client" }, { offerTotal: null, message: "As discussed" }, { services: SERVICES, now, random });
-    expect(q).toMatchObject({ status: "accepted", listTotal: 20, offerTotal: 20, reply: "As discussed" });
+    expect(q).toMatchObject({ status: "accepted", listTotal: 120, offerTotal: 120, reply: "As discussed" });
     expect(canCheckoutQuote(q, now)).toBe(true);
     const cheaper = buildOffer({ client, items: [{ serviceId: "cre-flyer", qty: 4 }], region: "intl", note: "" }, { offerTotal: 200, message: "" }, { services: SERVICES, now, random });
     expect(cheaper.offerTotal).toBe(200);

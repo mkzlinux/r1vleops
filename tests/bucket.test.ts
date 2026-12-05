@@ -23,7 +23,7 @@ describe("bucket", () => {
   test("setting quantity to 0 removes the line; quantities are clamped", () => {
     expect(setBucketQty([{ serviceId: "cre-social", qty: 3 }], "cre-social", 0, SERVICES)).toEqual([]);
     expect(setBucketQty([{ serviceId: "cre-social", qty: 3 }], "cre-social", 999, SERVICES)[0].qty).toBe(50);
-    expect(setBucketQty([{ serviceId: "sec-monitor", qty: 1 }], "sec-monitor", 40, SERVICES)[0].qty).toBe(12);
+    expect(setBucketQty([{ serviceId: "sec-guard", qty: 1 }], "sec-guard", 40, SERVICES)[0].qty).toBe(12);
   });
 
   test("ignores unknown services", () => {
@@ -38,14 +38,14 @@ describe("bucket", () => {
 
   test("prices the bucket with a 50% deposit", () => {
     const priced = priceBucket([{ serviceId: "cre-flyer", qty: 3 }, { serviceId: "int-site", qty: 1 }], SERVICES);
-    expect(priced.total).toBe(3 * 58 + 1471);
+    expect(priced.total).toBe(3 * 60 + 1647);
     expect(priced.deposit).toBe(priced.total / 2);
     expect(priced.lines).toHaveLength(2);
   });
 
   test("prices with Zimbabwe tiers when region is zw", () => {
     const priced = priceBucket([{ serviceId: "cre-flyer", qty: 2 }, { serviceId: "cre-logo", qty: 1 }], SERVICES, "zw");
-    expect(priced.total).toBe(2 * 17 + 20);
+    expect(priced.total).toBe(2 * 20 + 120);
     expect(bucketWhatsappMessage([{ serviceId: "cre-flyer", qty: 1 }], SERVICES, "zw")).toMatch(/Zimbabwe pricing/);
   });
 
@@ -58,6 +58,6 @@ describe("bucket", () => {
   test("builds a WhatsApp negotiation message listing items and total", () => {
     const msg = bucketWhatsappMessage([{ serviceId: "cre-poster", qty: 2 }], SERVICES);
     expect(msg).toMatch(/2 × Poster Design/);
-    expect(msg).toMatch(/\$152/);
+    expect(msg).toMatch(/\$150/);
   });
 });

@@ -48,9 +48,9 @@ describe("totals", () => {
   test("splits total into 50% deposit and balance", () => {
     const order = buildOrder(input, { services: SERVICES, existingInvoiceNos: [], now: new Date("2026-11-25"), random: fixedRandom });
     const t = orderTotals(order);
-    expect(t.total).toBe(1471 + 1463);
-    expect(t.deposit).toBe(1467);
-    expect(t.balance).toBe(1467);
+    expect(t.total).toBe(1647 + 1450);
+    expect(t.deposit).toBe(1548.5);
+    expect(t.balance).toBe(1548.5);
   });
 });
 
@@ -70,7 +70,7 @@ describe("buildOrder", () => {
       { services: SERVICES, existingInvoiceNos: [], now: new Date("2026-11-25"), random: fixedRandom },
     );
     expect(order.lines.map((l) => l.qty)).toEqual([4, 1]);
-    expect(orderTotals(order).total).toBe(4 * 58 + 1471);
+    expect(orderTotals(order).total).toBe(4 * 60 + 1647);
     expect(order.departmentId).toBe("creative");
   });
 
@@ -81,7 +81,7 @@ describe("buildOrder", () => {
   test("Zimbabwe orders use local tiers; the phone number doesn't decide the price list", () => {
     const zw = { client, brief: "", items: [{ serviceId: "cre-flyer", qty: 3 }], region: "zw" as const };
     const order = buildOrder(zw, { services: SERVICES, existingInvoiceNos: [], now: new Date("2026-11-25"), random: fixedRandom });
-    expect(order.lines[0].rateUsd).toBe(17);
+    expect(order.lines[0].rateUsd).toBe(20);
     expect(order.region).toBe("zw");
     expect(validateNewOrder(zw)).toEqual([]);
     expect(validateNewOrder({ ...zw, client: { ...client, whatsapp: "+27 82 123 4567" } })).toEqual([]);

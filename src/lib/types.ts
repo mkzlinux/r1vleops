@@ -32,6 +32,8 @@ export interface Service {
   /** For "each" items, what one unit is (e.g. "30s"); defaults to a piece. */
   readonly per?: string;
   readonly deliveryDays: number;
+  /** One line shown beside a precise price: what the number pays for. */
+  readonly basis?: string;
   readonly includes: readonly string[];
   /** Optional per-region price tiers; regions without tiers use `priceUsd`. */
   readonly regional?: Partial<Record<Region, readonly PriceTier[]>>;

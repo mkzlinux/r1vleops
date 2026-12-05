@@ -19,7 +19,7 @@ describe("SQL store (Cloudflare D1 schema)", () => {
     const s = store();
     const a = await s.createOrder({ client, brief: "", items: [{ serviceId: "cre-flyer", qty: 3 }], region: "zw" });
     const b = await s.createOrder({ client, brief: "", items: [{ serviceId: "sec-audit", qty: 1 }], region: "intl" });
-    expect(a.lines[0].rateUsd).toBe(17);
+    expect(a.lines[0].rateUsd).toBe(20);
     expect(a.invoiceNo).toBe("R1VLE-INV-2026-001");
     expect(b.invoiceNo).toBe("R1VLE-INV-2026-002");
   });
@@ -27,7 +27,7 @@ describe("SQL store (Cloudflare D1 schema)", () => {
   test("stores the detected country with the order; the phone number doesn't matter", async () => {
     const s = store();
     const o = await s.createOrder({ client: { ...client, whatsapp: "+44 7700 900123" }, brief: "", items: [{ serviceId: "cre-flyer", qty: 1 }], region: "zw", country: "ZW" });
-    expect(o.lines[0].rateUsd).toBe(20);
+    expect(o.lines[0].rateUsd).toBe(25);
     expect((await s.findOrderByCode(o.trackingCode, { includeContact: true }))?.country).toBe("ZW");
   });
 

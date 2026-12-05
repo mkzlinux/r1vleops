@@ -23,6 +23,14 @@ export function priceNote(service: Service, region: Region): string | null {
   return service.per ? `${amount} per ${service.per} from ${best.minQty} blocks` : `${amount} each for ${best.minQty}+`;
 }
 
+/** Months charged for a year of a retainer: annual billing gives two months free. */
+export const ANNUAL_MONTHS = 10;
+
+/** Yearly price of a monthly retainer, or null for anything else. */
+export function annualPrice(service: Service, region: Region): number | null {
+  return service.unit === "monthly" ? unitPrice(service, region, 1) * ANNUAL_MONTHS : null;
+}
+
 export function regionFromCountry(country: string | null | undefined): Region {
   return country?.toUpperCase() === "ZW" ? "zw" : "intl";
 }
