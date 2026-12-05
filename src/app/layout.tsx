@@ -13,7 +13,7 @@ const mono = JetBrains_Mono({ subsets: ["latin"], weight: ["400", "600"], variab
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: "R1VLE · Infrastructure behind the invisible", template: "%s · R1VLE" },
+  title: { default: "R1VLE", template: "%s · R1VLE" },
   description: "R1VLE builds the invisible layer: cybersecurity, fintech & AI engineering, and cinematic creative. Order, pay 50% to start, and track your project live.",
   openGraph: { title: "R1VLE", description: "Security · Intelligence · Creative Studio", type: "website", url: SITE_URL, siteName: "R1VLE" },
   ...(GOOGLE_VERIFICATION ? { verification: { google: GOOGLE_VERIFICATION } } : {}),
