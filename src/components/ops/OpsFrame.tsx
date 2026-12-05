@@ -7,10 +7,11 @@ import { Chip, Coin, Film, Plus, Shield, Users, WhatsApp } from "../Icons";
 import { Brand } from "../site/SiteChrome";
 import { OpsBackground } from "./OpsBackground";
 
-export type OpsNavId = "overview" | "security" | "intelligence" | "creative" | "deals" | "hq" | "agreements" | "whatsapp" | "new" | "settings";
+export type OpsNavId = "overview" | "company" | "security" | "intelligence" | "creative" | "deals" | "hq" | "agreements" | "whatsapp" | "new" | "settings";
 
 const NAV: readonly { id: OpsNavId; href: string; label: string; icon: ReactNode }[] = [
   { id: "overview", href: "/ops", label: "Overview", icon: <GridIcon /> },
+  { id: "company", href: "/ops/company", label: "Company", icon: <CompanyIcon /> },
   { id: "security", href: "/ops/security", label: "Security", icon: <Shield size={18} /> },
   { id: "intelligence", href: "/ops/intelligence", label: "Intelligence", icon: <Chip size={18} /> },
   { id: "creative", href: "/ops/creative", label: "Creative Studio", icon: <Film size={18} /> },
@@ -22,6 +23,10 @@ const NAV: readonly { id: OpsNavId; href: string; label: string; icon: ReactNode
 
 function GridIcon() {
   return <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2" /><rect x="13" y="4" width="7" height="7" rx="2" /><rect x="4" y="13" width="7" height="7" rx="2" /><rect x="13" y="13" width="7" height="7" rx="2" /></svg>;
+}
+
+function CompanyIcon() {
+  return <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20V9l5-3v14M9 20V4l7 3v13M16 20v-8l4 2v6M3 20h18" /></svg>;
 }
 
 function DocIcon() {

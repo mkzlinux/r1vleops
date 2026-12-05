@@ -1,0 +1,49 @@
+/* Company view: one card per business, alerts pulled into the metal hero. */
+
+.co-hero .ops-sky-body { display: flex; flex-direction: column; }
+.co-hero h1 { max-width: 20ch; }
+.co-needs { list-style: none; margin: 22px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.co-needs li { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; padding: 7px 12px 7px 7px; border-radius: var(--pill); background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); backdrop-filter: blur(8px); }
+.co-needs b { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; padding: 3px 8px; border-radius: var(--pill); background: var(--signal); color: var(--ink); }
+
+.co-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 18px; margin-top: 18px; align-items: start; }
+.co-card { background: #fff; border-radius: 26px; padding: 20px; box-shadow: 0 1px 0 var(--rule); display: grid; gap: 14px; min-width: 0; }
+.co-card-head { display: flex; align-items: center; gap: 12px; }
+.co-mark { width: 46px; height: 46px; flex: none; border-radius: 14px; display: grid; place-items: center; font-weight: 800; font-size: 15px; letter-spacing: -0.02em; background: var(--ink); color: var(--signal); }
+.co-fasta .co-mark { background: linear-gradient(135deg, #ffb347, #e0603a); color: #fff; }
+.co-zifarm .co-mark { background: linear-gradient(135deg, #3f8f4f, #1d3b24); color: #d9f5c7; }
+.co-grow { flex: 1; min-width: 0; }
+.co-card h3 { margin: 0; font-size: 19px; letter-spacing: -0.02em; }
+.co-card-head small { color: var(--mute); font-size: 12.5px; }
+.co-status { flex: none; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 5px 10px; border-radius: var(--pill); background: var(--paper); color: var(--ink-2); }
+.co-status.s-live { background: rgba(47, 191, 99, 0.14); color: #1b7a3e; }
+.co-status.s-prelaunch { background: rgba(88, 104, 216, 0.12); color: #3a46a8; }
+.co-status.s-error { background: rgba(224, 64, 58, 0.12); color: #a2261f; }
+.co-note { margin: 0; font-size: 14px; color: var(--ink-2); }
+
+.co-kpis { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.co-kpis div { padding: 12px 14px; border-radius: 16px; background: var(--paper); border: 1px solid transparent; min-width: 0; }
+.co-kpis dt { font-size: 11.5px; color: var(--mute); }
+.co-kpis dd { margin: 4px 0 0; font-size: 24px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; overflow-wrap: anywhere; }
+.co-kpis small { display: block; margin-top: 2px; font-size: 11.5px; color: var(--mute); }
+.co-kpis .t-good { background: rgba(200, 245, 59, 0.35); }
+.co-kpis .t-warn { border-color: rgba(230, 160, 30, 0.55); background: rgba(255, 196, 70, 0.12); }
+.co-kpis .t-bad { border-color: rgba(224, 64, 58, 0.5); background: rgba(224, 64, 58, 0.08); }
+.co-kpis .t-bad dd { color: #a2261f; }
+
+.co-alerts { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.co-alerts li { position: relative; padding: 9px 12px 9px 30px; border-radius: 12px; font-size: 13px; background: rgba(224, 64, 58, 0.07); }
+.co-alerts li::before { content: ""; position: absolute; left: 12px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 3px rgba(224, 64, 58, 0.18); }
+
+.co-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding-top: 4px; border-top: 1px solid var(--rule); }
+.co-site { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 600; padding: 6px 10px; border-radius: var(--pill); background: var(--paper); color: var(--ink); }
+.co-site i { width: 8px; height: 8px; border-radius: 50%; background: #b8b8b2; }
+.co-site.up i { background: #2fbf63; box-shadow: 0 0 0 3px rgba(47, 191, 99, 0.18); }
+.co-site.down { background: rgba(224, 64, 58, 0.1); color: #a2261f; }
+.co-site.down i { background: var(--red); }
+.co-updated { margin-top: 14px; }
+
+@media (max-width: 520px) {
+  .co-kpis dd { font-size: 20px; }
+  .co-card { padding: 16px; }
+}
