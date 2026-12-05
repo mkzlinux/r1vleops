@@ -14,7 +14,7 @@ Three parts are wrong today.
 2. **Managed Monitoring is priced against nothing.** It costs $484 a month internationally. Sucuri sells per-site protection at $199.99 to $499.99 a **year** ([Capterra](https://www.capterra.com/p/141158/Sucuri-Website-Security/pricing/)). An international buyer will compare, so rebuild it as the retainer tiers below, which sell people, not alerts.
 3. **Precise prices are the right tactic, but these three cancel each other out.** The odd numbers are deliberate. Buyers read a precise price as lower and better calculated, and push back less on it (Thomas, Simon and Kadiyali, Marketing Science, 2010; Janiszewski and Uy, Psychological Science, 2008). But $1,482, $1,471 and $1,463 are three very different services within $19 of each other, which reads as a currency conversion. Keep precise prices for Security and Intelligence, spread so each reflects its scope, with the working printed beside it, for example "$1,482: 7 days, 2 testers, OWASP Top 10, retest included". Creative is a feeling-led purchase, where round prices fit better (Wadhwa and Zhang, Journal of Consumer Research, 2015), so $1,450 there is fine.
 
-Everything else holds. Keep the regional split, the public prices, the 50% deposit and the fixed-price projects.
+Keep the regional split, public prices, deposit and fixed-price projects.
 
 ## 1. Pricing model analysis
 
