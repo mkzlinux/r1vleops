@@ -3,7 +3,7 @@ import { cookies, headers } from "next/headers";
 import { NextResponse, after } from "next/server";
 import { SESSION_COOKIE, verifySessionToken } from "./auth";
 import { r2Client, r2SecretFromToken } from "./r2";
-import { hitRateLimit, type RateLimitOptions } from "./rateLimit";
+import { hitRateLimit, ipRateKey, type RateLimitOptions } from "./rateLimit";
 import { d1HttpClient, type SqlClient } from "./sql";
 import { EVM_CHAIN_IDS, USDC_CHAINS, USDC_CHAIN_IDS, type UsdcChain } from "@/lib/payments";
 import { regionFromCountry } from "@/lib/pricing";
@@ -66,6 +66,11 @@ export async function clientIp(): Promise<string> {
   return h.get("x-real-ip") || h.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
 }
 
+/** Rate-limit identity: IPv6 collapsed to its /64 prefix (see ipRateKey) so a client can't rotate within its allocation to reset a bucket. Kept separate from clientIp() so signing evidence records the exact address. */
+export async function rateLimitIp(): Promise<string> {
+  return ipRateKey(await clientIp());
+}
+
 /** IP, browser and country of the current request, recorded with a signature. */
 export async function signingContext(): Promise<SigningContext> {
   const h = await headers();
@@ -86,7 +91,13 @@ export async function recordTermsAcceptance(client: { name: string; email: strin
 
 export async function rateLimit(bucket: string, opts: RateLimitOptions): Promise<void> {
   const { sql } = await getBackend();
-  if (!(await hitRateLimit(sql, `${bucket}:${await clientIp()}`, opts))) throw new HttpError(429, "Too many requests. Please wait a minute and try again.");
+  if (!(await hitRateLimit(sql, `${bucket}:${await rateLimitIp()}`, opts))) throw new HttpError(429, "Too many requests. Please wait a minute and try again.");
+}
+
+/** A cap shared by every caller, independent of IP: bounds total load on an expensive endpoint even under a distributed set of addresses. */
+export async function rateLimitGlobal(bucket: string, opts: RateLimitOptions, message = "This service is busy right now. Please try again shortly."): Promise<void> {
+  const { sql } = await getBackend();
+  if (!(await hitRateLimit(sql, `${bucket}:all`, opts))) throw new HttpError(429, message);
 }
 
 export async function requireOperator(): Promise<void> {

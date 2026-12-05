@@ -1,31 +1,9 @@
 import type { NextConfig } from "next";
 
-/**
- * Content Security Policy. Next.js streams inline bootstrap scripts, so script-src needs
- * 'unsafe-inline' unless every page is rendered per-request with a nonce; everything else is
- * locked down: no plugins, no framing, no foreign forms, no base-tag hijacking, and network
- * calls only to this site and Cloudflare R2 (presigned client-file uploads).
- */
-const CSP = [
-  "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'",
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
-  "font-src 'self' data:",
-  "connect-src 'self' https://*.r2.cloudflarestorage.com",
-  "media-src 'self' blob:",
-  "worker-src 'self' blob:",
-  "frame-src 'none'",
-  "frame-ancestors 'none'",
-  "object-src 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
-  "manifest-src 'self'",
-  "upgrade-insecure-requests",
-].join("; ");
-
+// The Content-Security-Policy header is set in src/middleware.ts: the operator app gets a
+// per-request nonce (no 'unsafe-inline'), the static public pages get the cacheable policy.
+// Every other security header is static and lives here.
 const SECURITY_HEADERS = [
-  { key: "Content-Security-Policy", value: CSP },
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "X-Content-Type-Options", value: "nosniff" },

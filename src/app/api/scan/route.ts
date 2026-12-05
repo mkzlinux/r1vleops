@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { normalizeTarget } from "@/lib/securityCheck";
-import { BackendNotConfigured, clientIp, HttpError, rateLimit, readJson, requireSameOrigin, respond } from "@/server/backend";
+import { BackendNotConfigured, HttpError, rateLimit, rateLimitGlobal, rateLimitIp, readJson, requireSameOrigin, respond } from "@/server/backend";
 import { ProbeBlocked, scanSite, SiteNotFound } from "@/server/siteProbe";
 
 export const runtime = "nodejs";
@@ -9,6 +9,9 @@ export const maxDuration = 30;
 const MINUTE = 60 * 1000;
 const BURST = { limit: 6, windowMs: 10 * MINUTE };
 const DAILY = { limit: 40, windowMs: 24 * 60 * MINUTE };
+/** Ceiling across every client, so a distributed set of IPs can't fan out scans past what the probe can safely sustain. */
+const GLOBAL = { limit: 240, windowMs: 10 * MINUTE };
+const BUSY = "The website checker is busy right now. Please try again in a few minutes.";
 const FALLBACK_MAX_KEYS = 5000;
 
 /** Best-effort per-instance limiter, used only when the shared database limiter isn't configured. */
@@ -24,11 +27,13 @@ function fallbackLimit(key: string, { limit, windowMs }: { limit: number; window
 
 async function limit(): Promise<void> {
   try {
+    await rateLimitGlobal("scan-global", GLOBAL, BUSY);
     await rateLimit("scan", BURST);
     await rateLimit("scan-day", DAILY);
   } catch (err: unknown) {
     if (!(err instanceof BackendNotConfigured)) throw err;
-    const ip = await clientIp();
+    const ip = await rateLimitIp();
+    fallbackLimit("scan-global:all", GLOBAL);
     fallbackLimit(`scan:${ip}`, BURST);
     fallbackLimit(`scan-day:${ip}`, DAILY);
   }

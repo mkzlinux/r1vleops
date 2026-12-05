@@ -25,6 +25,7 @@ import {
 
 // Worst case: (1 + MAX_REDIRECTS) home hops then security.txt, all under the route's 30 s maxDuration.
 const REQUEST_TIMEOUT_MS = 5000;
+const DNS_DEADLINE_MS = 5000;
 const MAX_REDIRECTS = 3;
 const MAX_BODY_BYTES = 32 * 1024;
 const USER_AGENT = "R1VLE-SecurityCheck/1.0 (+https://www.r1vle.com/security-check)";
@@ -113,18 +114,25 @@ function request(url: URL, readBody = false): Promise<Hop> {
 /** Follows redirects over HTTPS only, re-validating each hop's host. */
 async function fetchHome(host: string): Promise<{ hops: Hop[]; finalUrl: URL | null }> {
   let url = new URL(`https://${host}/`);
+  let fetched: URL | null = null;
   const hops: Hop[] = [];
   for (let i = 0; i <= MAX_REDIRECTS; i++) {
     const hop = await request(url);
     hops.push(hop);
+    fetched = url; // the last page we actually reached
     const loc = hop.headers.location;
     if (hop.status < 300 || hop.status >= 400 || !loc) break;
-    const next = new URL(loc, url);
+    let next: URL;
+    try {
+      next = new URL(loc, url);
+    } catch {
+      break; // malformed Location header: stop at the last page we fetched
+    }
     const target = normalizeTarget(next.href);
     if (next.protocol !== "https:" || !target.ok) break;
     url = new URL(`https://${target.host}${next.pathname}${next.search}`);
   }
-  return { hops, finalUrl: url };
+  return { hops, finalUrl: fetched };
 }
 
 async function httpRedirect(host: string): Promise<{ status: number; location?: string } | null> {
@@ -153,8 +161,14 @@ const ABSENT = new Set(["ENODATA", "ENOTFOUND"]);
 async function emailFacts(domain: string): Promise<EmailFacts> {
   const r = dns.promises;
   let failed = false;
+  // A hung resolver would otherwise stall the whole scan; a timeout is treated as "couldn't verify", not "no record".
+  const deadline = <T>(p: Promise<T>): Promise<T> => {
+    let timer: ReturnType<typeof setTimeout>;
+    const late = new Promise<T>((_, reject) => { timer = setTimeout(() => reject(new Error("dns timeout")), DNS_DEADLINE_MS); });
+    return Promise.race([p, late]).finally(() => clearTimeout(timer));
+  };
   const settle = <T>(p: Promise<T>, empty: T): Promise<T> =>
-    p.catch((e: NodeJS.ErrnoException) => {
+    deadline(p).catch((e: NodeJS.ErrnoException) => {
       if (!ABSENT.has(e.code ?? "")) failed = true;
       return empty;
     });

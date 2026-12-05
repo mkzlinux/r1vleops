@@ -86,12 +86,12 @@ export async function readZifarm(src: SupabaseSource, now: Date): Promise<Zifarm
   const headers = { apikey: src.key, Authorization: `Bearer ${src.key}` };
   const since = encodeURIComponent(new Date(now.getTime() - 30 * DAY_MS).toISOString());
   const count = async (table: string, filter = ""): Promise<number> => {
-    const res = await src.fetch(`${base}/rest/v1/${table}?select=id${filter}`, { method: "HEAD", headers: { ...headers, Prefer: "count=exact" }, cache: "no-store" });
+    const res = await src.fetch(`${base}/rest/v1/${table}?select=id${filter}`, { method: "HEAD", headers: { ...headers, Prefer: "count=exact" }, cache: "no-store", redirect: "error" });
     if (!res.ok) throw new Error(`ZiFarmChain ${table}: ${res.status}`);
     return parseContentRange(res.headers.get("content-range"));
   };
   const lastLead = async (): Promise<string | null> => {
-    const res = await src.fetch(`${base}/rest/v1/contact_submissions?select=created_at&order=created_at.desc&limit=1`, { headers, cache: "no-store" });
+    const res = await src.fetch(`${base}/rest/v1/contact_submissions?select=created_at&order=created_at.desc&limit=1`, { headers, cache: "no-store", redirect: "error" });
     if (!res.ok) throw new Error(`ZiFarmChain contact_submissions: ${res.status}`);
     const rows = (await res.json()) as { created_at?: string }[];
     return rows[0]?.created_at ?? null;
